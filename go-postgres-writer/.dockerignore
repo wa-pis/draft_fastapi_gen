@@ -1,0 +1,4 @@
+.git
+benchmarks/results
+.env
+*.log

@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:17
+    command: [postgres, -c, wal_buffers=64MB, -c, max_wal_size=4GB, -c, fsync=on, -c, full_page_writes=on, -c, synchronous_commit=on]
+    environment:
+      POSTGRES_USER: writer
+      POSTGRES_DB: stream_writer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U writer -d stream_writer"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  init-db:
+    build: .
+    image: go-postgres-writer:local
+    command: ["init-db"]
+    environment: &writer-environment
+      WRITER_DATABASE_URL: postgresql://writer:${POSTGRES_PASSWORD:?}@postgres:5432/stream_writer
+      WRITER_API_TOKEN: ${WRITER_API_TOKEN:?Set WRITER_API_TOKEN}
+      WRITER_POOL_SIZE: ${WRITER_POOL_SIZE:-4}
+      WRITER_EXPORT_PREFETCH_ROWS: ${WRITER_EXPORT_PREFETCH_ROWS:-8}
+      WRITER_EXPORT_PREFETCH_ADAPTIVE: ${WRITER_EXPORT_PREFETCH_ADAPTIVE:-false}
+      WRITER_EXPORT_PREFETCH_HARD_LIMIT: ${WRITER_EXPORT_PREFETCH_HARD_LIMIT:-false}
+      WRITER_MAX_UPLOAD_BYTES: ${WRITER_MAX_UPLOAD_BYTES:-5368709120}
+      WRITER_MAX_LINE_BYTES: ${WRITER_MAX_LINE_BYTES:-1048576}
+      WRITER_UPLOAD_TIMEOUT_SECONDS: ${WRITER_UPLOAD_TIMEOUT_SECONDS:-3600}
+      WRITER_EXPORT_TIMEOUT_SECONDS: ${WRITER_EXPORT_TIMEOUT_SECONDS:-3600}
+      WRITER_READ_TIMEOUT_SECONDS: ${WRITER_READ_TIMEOUT_SECONDS:-30}
+      WRITER_ACQUIRE_TIMEOUT_SECONDS: ${WRITER_ACQUIRE_TIMEOUT_SECONDS:-5}
+      WRITER_DB_COMMAND_TIMEOUT_SECONDS: ${WRITER_DB_COMMAND_TIMEOUT_SECONDS:-60}
+    depends_on:
+      postgres:
+        condition: service_healthy
+  writer:
+    build: .
+    image: go-postgres-writer:local
+    environment: *writer-environment
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      init-db:
+        condition: service_completed_successfully
+    read_only: true
+    tmpfs: ["/tmp:noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  postgres-data:
