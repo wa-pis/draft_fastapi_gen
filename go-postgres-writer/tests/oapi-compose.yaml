@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f
+    command: [postgres, -c, wal_buffers=64MB, -c, max_wal_size=4GB, -c, track_io_timing=on, -c, track_wal_io_timing=on, -c, fsync=on, -c, full_page_writes=on, -c, synchronous_commit=on]
+    environment:
+      POSTGRES_USER: writer
+      POSTGRES_DB: stream_writer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    ports: ["127.0.0.1::5432"]
+    labels: &disposable
+      org.ovation.benchmark.disposable: oapi-stream
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U writer -d stream_writer"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  init-db:
+    image: ovation-oapi-stream:go
+    command: [init-db]
+    labels: *disposable
+    environment:
+      WRITER_DATABASE_URL: postgresql://writer:${POSTGRES_PASSWORD:?}@postgres:5432/stream_writer
+      WRITER_API_TOKEN: ${WRITER_API_TOKEN:?}
+  writer:
+    image: ovation-oapi-stream:go
+    labels: *disposable
+    environment:
+      WRITER_DATABASE_URL: postgresql://benchmark_writer:${BENCHMARK_WRITER_PASSWORD:?}@postgres:5432/stream_writer?application_name=oapi_stream_validation
+      WRITER_API_TOKEN: ${WRITER_API_TOKEN:?}
+      WRITER_POOL_SIZE: '4'
+      WRITER_MAX_UPLOAD_BYTES: '5368709120'
+      WRITER_MAX_LINE_BYTES: '1048576'
+      WRITER_UPLOAD_TIMEOUT_SECONDS: '3600'
+      WRITER_EXPORT_TIMEOUT_SECONDS: '3600'
+      WRITER_DB_COMMAND_TIMEOUT_SECONDS: '60'
+      WRITER_READ_TIMEOUT_SECONDS: '30'
+      WRITER_ACQUIRE_TIMEOUT_SECONDS: '5'
+      WRITER_EXPORT_PREFETCH_ROWS: '8'
+    ports: ["127.0.0.1::8080"]
+    read_only: true
+    tmpfs: ["/tmp:noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  postgres-data:
+    name: ovation-oapi-stream_pgdata
+    labels: *disposable

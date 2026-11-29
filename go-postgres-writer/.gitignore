@@ -1,0 +1,4 @@
+/go-postgres-writer
+/go-postgres-writer-oapi
+.env
+*.log
