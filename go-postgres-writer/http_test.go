@@ -39,7 +39,7 @@ func TestAuthAndValidationBeforeDatabase(t *testing.T) {
 				r.Header.Set("Content-Encoding", tc.encoding)
 			}
 			w := httptest.NewRecorder()
-			app.handler().ServeHTTP(w, r)
+			selectedHandler(app).ServeHTTP(w, r)
 			if w.Code != tc.want {
 				t.Fatalf("status %d, want %d, body=%s", w.Code, tc.want, w.Body.String())
 			}
@@ -50,7 +50,7 @@ func TestAuthAndValidationBeforeDatabase(t *testing.T) {
 func TestEmbeddedContractMatchesPaths(t *testing.T) {
 	app := &application{}
 	w := httptest.NewRecorder()
-	app.handler().ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/openapi.json", nil))
+	selectedHandler(app).ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/openapi.json", nil))
 	var contract struct {
 		OpenAPI string         `json:"openapi"`
 		Paths   map[string]any `json:"paths"`
@@ -137,7 +137,7 @@ func TestUUIDValidationResponseHasStructuredDetails(t *testing.T) {
 				request := httptest.NewRequest(route.method, "/v1/uploads/"+id+route.suffix, nil)
 				request.Header.Set("Authorization", "Bearer "+token)
 				response := httptest.NewRecorder()
-				app.handler().ServeHTTP(response, request)
+				selectedHandler(app).ServeHTTP(response, request)
 				if response.Code != 422 || response.Header().Get("Content-Type") != "application/json" {
 					t.Fatalf("unexpected response: %d %s", response.Code, response.Body.String())
 				}

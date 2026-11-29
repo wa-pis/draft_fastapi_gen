@@ -1,0 +1,11 @@
+services:
+  init-db:
+    build:
+      args:
+        GO_BUILD_TAGS: oapi
+    image: go-postgres-writer-oapi:local
+  writer:
+    build:
+      args:
+        GO_BUILD_TAGS: oapi
+    image: go-postgres-writer-oapi:local

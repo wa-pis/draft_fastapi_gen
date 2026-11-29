@@ -87,7 +87,7 @@ func run() error {
 	}
 	defer pool.Close()
 	server := &http.Server{
-		Addr: net.JoinHostPort(*host, fmt.Sprint(*port)), Handler: (&application{s: s, pool: pool}).handler(),
+		Addr: net.JoinHostPort(*host, fmt.Sprint(*port)), Handler: selectedHandler(&application{s: s, pool: pool}),
 		ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 65 * time.Second,
 	}
 	go func() {

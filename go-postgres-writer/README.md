@@ -5,7 +5,10 @@
 схему `stream_writer` и [async Python-клиент](../async-postgres-client/README.md),
 что и Python-сервер. Контракт встроен в бинарник и доступен по `/openapi.json`.
 
-Нужны Go 1.25+ и PostgreSQL 17 либо Docker с Compose. Зависимости Go закреплены
+Рядом доступна [отдельная версия на oapi-codegen и net/http](OAPI.md):
+маршруты генерируются из этого же OpenAPI, ядро потоковой записи общее.
+
+Нужны Go 1.26+ и PostgreSQL 17 либо Docker с Compose. Зависимости Go закреплены
 в `go.mod`/`go.sum`: `pgx/v5` для PostgreSQL и его транзитивные зависимости.
 HTTP-сервер, проверка JSON, SHA-256 и ограничение буферов используют стандартную
 библиотеку. Python нужен только для существующего клиента и сравнительных тестов.

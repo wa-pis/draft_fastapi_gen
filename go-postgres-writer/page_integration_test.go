@@ -118,7 +118,7 @@ func TestPageReleasesDatabaseBeforeSlowResponse(t *testing.T) {
 			done := make(chan struct{})
 			go func() {
 				defer close(done)
-				app.handler().ServeHTTP(writer, request)
+				selectedHandler(app).ServeHTTP(writer, request)
 			}()
 			defer func() {
 				close(writer.release)

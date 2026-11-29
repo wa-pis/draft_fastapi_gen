@@ -12,6 +12,7 @@ Standalone applications:
 
 - [Async PostgreSQL Writer](async-postgres-writer/README.md): FastAPI server running on Uvicorn. It streams NDJSON into PostgreSQL with atomic COPY and serves committed results as pages or NDJSON.
 - [Go PostgreSQL Writer](go-postgres-writer/README.md): separate Go server with the same OpenAPI, atomic streaming COPY, page and NDJSON reads; includes a comparison with Python on PostgreSQL 17.
+- [Go OpenAPI server](go-postgres-writer/OAPI.md): a separate oapi-codegen + net/http binary using the same streaming COPY and transaction logic.
 - [Async PostgreSQL Client](async-postgres-client/README.md): separately installable async Python client compatible with both servers.
 
 Start the FastAPI server and PostgreSQL 17 locally with Docker Compose (demo credentials):

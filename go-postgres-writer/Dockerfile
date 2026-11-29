@@ -3,7 +3,9 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY *.go schema.sql openapi.json ./
-RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /go-postgres-writer .
+COPY internal ./internal
+ARG GO_BUILD_TAGS=""
+RUN CGO_ENABLED=0 go build -tags="$GO_BUILD_TAGS" -trimpath -ldflags='-s -w' -o /go-postgres-writer .
 
 FROM alpine:3.24
 RUN apk add --no-cache ca-certificates \

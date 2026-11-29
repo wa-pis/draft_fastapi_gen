@@ -102,18 +102,24 @@ func uploadID(w http.ResponseWriter, r *http.Request) (pgtype.UUID, string, bool
 
 func (a *application) handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health/live", func(w http.ResponseWriter, r *http.Request) { jsonResponse(w, 200, map[string]string{"status": "ok"}) })
-	mux.HandleFunc("GET /openapi.json", func(w http.ResponseWriter, r *http.Request) {
-		contract, _ := assets.ReadFile("openapi.json")
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write(contract)
-	})
+	mux.HandleFunc("GET /health/live", a.live)
+	mux.HandleFunc("GET /openapi.json", a.openapi)
 	mux.HandleFunc("GET /health/ready", a.auth(a.ready))
 	mux.HandleFunc("PUT /v1/uploads/{upload_id}", a.auth(a.upload))
 	mux.HandleFunc("GET /v1/uploads/{upload_id}", a.auth(a.lookup))
 	mux.HandleFunc("GET /v1/uploads/{upload_id}/rows", a.auth(a.page))
 	mux.HandleFunc("GET /v1/uploads/{upload_id}/rows/stream", a.auth(a.stream))
 	return mux
+}
+
+func (a *application) live(w http.ResponseWriter, r *http.Request) {
+	jsonResponse(w, 200, map[string]string{"status": "ok"})
+}
+
+func (a *application) openapi(w http.ResponseWriter, r *http.Request) {
+	contract, _ := assets.ReadFile("openapi.json")
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write(contract)
 }
 
 func (a *application) ready(w http.ResponseWriter, r *http.Request) {
